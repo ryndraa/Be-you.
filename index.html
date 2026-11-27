@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Be you.</title>
+  <style>
+    :root {
+      --latar: #ffffff;
+      --teks: #1d1d1f;
+      --teks-halus: #6e6e73;
+      --biru: #0071e3;
+      --biru-hover: #0077ed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
+      background: var(--latar);
+      color: var(--teks);
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main { width: min(100%, 720px); }
+
+    h1 {
+      font-size: clamp(80px, 18vw, 160px);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1;
+      animation: muncul 1s cubic-bezier(.2,.7,.2,1) both;
+    }
+
+    .deskripsi {
+      max-width: 34em;
+      margin: 36px auto 0;
+      text-wrap: balance;
+      font-size: clamp(18px, 2.6vw, 24px);
+      line-height: 1.5;
+      color: var(--teks-halus);
+      white-space: pre-line;   /* enter di teks tetap jadi baris baru */
+      animation: muncul 1s .1s cubic-bezier(.2,.7,.2,1) backwards;
+    }
+
+    .bingkai {
+      aspect-ratio: 16 / 9;
+      margin-top: 40px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      animation: muncul .8s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .bingkai iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+    /* ===== TOMBOL ===== */
+    button {
+      position: relative;
+      overflow: hidden;
+      margin-top: 40px;
+      padding: 16px 36px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--biru);
+      border: 0;
+      border-radius: 980px;
+      cursor: pointer;
+      animation: muncul 1s .2s cubic-bezier(.2,.7,.2,1) backwards;
+      transition: scale .35s cubic-bezier(.3,1.6,.5,1), background .25s, box-shadow .35s;
+    }
+    button:hover {
+      background: var(--biru-hover);
+      scale: 1.06;
+      box-shadow: 0 10px 28px rgba(0,113,227,.35);
+    }
+    button:active { scale: .95; transition-duration: .1s; }
+    button:focus-visible { outline: 3px solid var(--biru); outline-offset: 4px; }
+
+    /* kilau lewat waktu di-hover */
+    button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+      translate: -100% 0;
+    }
+    button:hover::after { translate: 100% 0; transition: translate .7s ease; }
+
+    /* riak dari titik yang diklik */
+    .riak {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.5);
+      pointer-events: none;
+      animation: riak .6s ease-out forwards;
+    }
+
+    @keyframes muncul { from { opacity: 0; transform: translateY(24px); } }
+    @keyframes riak { to { scale: 14; opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after { animation: none !important; transition: none !important; }
+      .riak { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Be you.</h1>
+    <!-- Deskripsi: baris kosong = jarak antar paragraf -->
+    <p class="deskripsi" lang="en">Don’t let other people’s opinions become the definition of who you are. Explore, make mistakes, question things, and find your own way.
+
+As Steve Jobs once said, “Your time is limited, so don’t waste it living someone else’s life.”
+
+Be yourself. Life is short.</p>
+    <div class="bingkai" id="bingkai" hidden></div>
+    <button type="button" id="tombol">Watch the speech</button>
+  </main>
+
+  <script>
+    const tombol = document.getElementById("tombol");
+    const bingkai = document.getElementById("bingkai");
+    const ID_VIDEO = "UF8uR6Z6KLc";   // ganti ID ini kalau mau video lain
+
+    tombol.addEventListener("click", e => {
+      // efek riak
+      const kotak = tombol.getBoundingClientRect();
+      const riak = document.createElement("span");
+      riak.className = "riak";
+      riak.style.left = (e.detail ? e.clientX - kotak.left : kotak.width / 2) + "px";
+      riak.style.top  = (e.detail ? e.clientY - kotak.top : kotak.height / 2) + "px";
+      riak.addEventListener("animationend", () => riak.remove());
+      tombol.appendChild(riak);
+
+      // File dibuka langsung dari komputer: YouTube menolak embed (error 153),
+      // jadi videonya dibuka di tab baru.
+      if (location.protocol === "file:") {
+        window.open("https://www.youtube.com/watch?v=" + ID_VIDEO, "_blank", "noopener");
+        return;
+      }
+
+      // buka / tutup video
+      const buka = bingkai.hidden;
+      bingkai.hidden = !buka;
+      tombol.firstChild.textContent = buka ? "Close" : "Watch the speech";
+      if (buka) {
+        const pemutar = document.createElement("iframe");
+        pemutar.src = "https://www.youtube-nocookie.com/embed/" + ID_VIDEO + "?autoplay=1&playsinline=1&rel=0";
+        pemutar.title = "Steve Jobs’ 2005 Stanford Commencement Address";
+        pemutar.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        pemutar.allowFullscreen = true;
+        pemutar.referrerPolicy = "strict-origin-when-cross-origin";
+        bingkai.replaceChildren(pemutar);
+        bingkai.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        bingkai.replaceChildren();   // hapus pemutar = video berhenti
+      }
+    });
+  </script>
+</body>
+</html>
